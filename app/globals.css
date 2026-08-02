@@ -1,0 +1,450 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   DESIGN TOKENS — Black · White · Electric Blue
+   Layer 1 (primitives) → Layer 2 (semantic) → consumed by components.
+   Never hardcode a hex in a component; reach for a token here.
+   ========================================================================== */
+
+@theme {
+  /* ---- Primitive: the dark ramp ----
+     Near-black with only a whisper of blue in it. The page must read as
+     BLACK first; the blue arrives from the accents and the aurora, never
+     from the base surface. */
+  --color-void-950: #000000;
+  --color-void-900: #04050a;
+  --color-void-850: #070911;
+  --color-void-800: #0b0e18;
+  --color-void-700: #121724;
+  --color-void-600: #1b2233;
+  --color-void-500: #2a3346;
+
+  /* ---- Primitive: brand blue ----
+     Sits between pale and saturated — the blue from the original design. */
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+
+  /* ---- Primitive: ink ramp (text on black) ---- */
+  --color-ink-50: #ffffff;
+  --color-ink-100: #eef3fb;
+  --color-ink-200: #cbd6e8;
+  --color-ink-300: #a6b4cc;
+  --color-ink-400: #8593ad;
+  --color-ink-500: #67748d;
+  --color-ink-600: #4b5670;
+
+  /* ---- Semantic ---- */
+  --color-surface: var(--color-void-900);
+  --color-accent: var(--color-brand-500);
+  --color-on-accent: #ffffff;
+
+  /* ---- Fonts ---- */
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-jb), ui-monospace, monospace;
+
+  /* ---- Type scale (1.25 minor third, 16px base) ---- */
+  --text-2xs: 0.6875rem; /* 11 — labels only, never body */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem; /* mobile body floor, avoids iOS zoom */
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+
+  /* ---- Radii ---- */
+  --radius-card: 1.5rem;
+  --radius-tile: 1.25rem;
+  --radius-pill: 999px;
+
+  /* ---- Motion: one rhythm for the whole app ---- */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-soft: cubic-bezier(0.55, 0, 1, 0.45);
+  --dur-fast: 150ms;
+  --dur-base: 240ms;
+  --dur-slow: 380ms;
+
+  /* ---- Elevation: blue-tinted, never neutral black ---- */
+  --shadow-tile: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px -12px rgb(0 0 0 / 0.8);
+  --shadow-card: 0 2px 4px rgb(0 0 0 / 0.5), 0 24px 56px -24px rgb(0 0 0 / 0.95);
+  --shadow-glow: 0 0 0 1px rgb(59 130 246 / 0.3), 0 12px 44px -12px rgb(59 130 246 / 0.55);
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================== */
+
+@layer base {
+  html {
+    /* Rubber-band overscroll on iOS reveals the *html* background, not the
+       body's. Painting it black is what stops the white flash at both ends. */
+    background-color: #000000;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    /*
+      Deliberately NO background-color.
+
+      `html` already paints the page canvas black (which is what iOS shows
+      during rubber-band overscroll). Giving `body` an opaque background too
+      would bury the backdrop: per CSS painting order, in-flow block
+      backgrounds paint *after* negative-z-index descendants, so the body box
+      would cover the aurora and both particle canvases completely.
+    */
+    color: var(--color-ink-50);
+    font-family: var(--font-sans);
+    /* Grey flash on tap is the biggest "this is a website, not an app" tell
+       on iOS. Kill it — we supply our own press states. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis-weight: none;
+    text-rendering: optimizeLegibility;
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+
+  /* Display face gets tighter tracking and optical sizing at large sizes. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.022em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  ::selection {
+    background-color: rgb(59 130 246 / 0.5);
+    color: #fff;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-void-600) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-void-600);
+    border-radius: 999px;
+  }
+}
+
+/* ============================================================================
+   UTILITIES
+   ========================================================================== */
+
+@layer utilities {
+  /* ---- iPhone safe areas ---- */
+  .pt-safe {
+    padding-top: max(env(safe-area-inset-top), 0.75rem);
+  }
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+  }
+  .px-safe {
+    padding-left: max(env(safe-area-inset-left), 1.25rem);
+    padding-right: max(env(safe-area-inset-right), 1.25rem);
+  }
+  .bottom-safe {
+    bottom: max(env(safe-area-inset-bottom), 1rem);
+  }
+
+  /* ---- Numerals that never jitter as values tick ---- */
+  .tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* ---- Glass surfaces — one recipe so blur/border never drift ---- */
+  .glass {
+    background: linear-gradient(
+      160deg,
+      rgb(255 255 255 / 0.055) 0%,
+      rgb(255 255 255 / 0.022) 100%
+    );
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / 0.09);
+  }
+
+  .glass-strong {
+    background: linear-gradient(
+      160deg,
+      rgb(59 130 246 / 0.13) 0%,
+      rgb(255 255 255 / 0.03) 55%,
+      rgb(0 0 0 / 0.25) 100%
+    );
+    backdrop-filter: blur(28px) saturate(155%);
+    -webkit-backdrop-filter: blur(28px) saturate(155%);
+    border: 1px solid rgb(147 197 253 / 0.17);
+  }
+
+  /* Hairline highlight along a card's top edge — the "lit from above" cue
+     that makes glass read as physical rather than a flat translucent box. */
+  .edge-light {
+    position: relative;
+  }
+  .edge-light::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgb(147 197 253 / 0.5) 20%,
+      rgb(255 255 255 / 0.75) 50%,
+      rgb(147 197 253 / 0.5) 80%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* ---- Gradient type ---- */
+  .text-gradient {
+    background: linear-gradient(
+      165deg,
+      #ffffff 0%,
+      #ffffff 32%,
+      var(--color-brand-200) 58%,
+      var(--color-brand-400) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* A gradient fill kills text-shadow, so the glow is painted by a blurred
+       duplicate underneath — see `.glow-layer`. */
+  }
+
+  .text-gradient-blue {
+    background: linear-gradient(
+      135deg,
+      var(--color-brand-300) 0%,
+      var(--color-brand-400) 50%,
+      var(--color-brand-600) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---- Text shadows / glows ---- */
+  .text-glow {
+    text-shadow:
+      0 0 24px rgb(59 130 246 / 0.45),
+      0 0 60px rgb(59 130 246 / 0.22),
+      0 2px 12px rgb(0 0 0 / 0.7);
+  }
+
+  .text-glow-soft {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.6),
+      0 0 28px rgb(96 165 250 / 0.22);
+  }
+
+  .text-shadow-depth {
+    text-shadow:
+      0 1px 0 rgb(0 0 0 / 0.5),
+      0 3px 14px rgb(0 0 0 / 0.75);
+  }
+
+  /* Blurred clone stacked behind gradient text to fake a glow. */
+  .glow-layer {
+    position: absolute;
+    inset: 0;
+    filter: blur(22px);
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ---- Masks ---- */
+  .mask-x {
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 12%,
+      #000 88%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 12%,
+      #000 88%,
+      transparent
+    );
+  }
+
+  /* Guarantees 44×44pt without forcing the visual box that big. */
+  .tap-target {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Animated conic ring used around the avatar. */
+  .ring-spin {
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      var(--color-brand-500) 70deg,
+      var(--color-brand-300) 130deg,
+      #ffffff 175deg,
+      var(--color-brand-400) 225deg,
+      transparent 320deg
+    );
+    animation: spin-slow 7s linear infinite;
+  }
+}
+
+/* ============================================================================
+   KEYFRAMES
+   ========================================================================== */
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes aurora-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translate3d(4%, -5%, 0) scale(1.15);
+    opacity: 0.78;
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.75;
+  }
+  70%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-marquee {
+  animation: marquee var(--marquee-duration, 38s) linear infinite;
+  will-change: transform;
+}
+
+.animate-aurora {
+  animation: aurora-drift 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.4s var(--ease-out-soft) infinite;
+}
+
+.animate-float {
+  animation: float-y 4.5s ease-in-out infinite;
+}
+
+/* Sweeping sheen across a gradient-filled headline. */
+.animate-shimmer {
+  background-size: 200% auto;
+  animation: shimmer 6s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* ============================================================================
+   REDUCED MOTION — honour the OS setting globally, not per-component
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-marquee,
+  .animate-aurora,
+  .animate-float,
+  .animate-shimmer,
+  .ring-spin {
+    animation: none !important;
+    transform: none !important;
+  }
+}
